@@ -19,6 +19,7 @@ const PERSONAL = /^\/(me|admin|onboarding|auth|api|join|unsubscribe)(\/|$)/;
  * account menu without a request. It carries no secret: the real session lives in the Supabase
  * cookies. Set on sign-in, cleared as soon as a personal request finds no session. */
 const SIGNED_IN_COOKIE = 'cc_in';
+const STAFF_COOKIE = 'cc_staff';
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
   ctx.locals.user = null;
@@ -84,8 +85,22 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
           httpOnly: false,
           secure: ctx.url.protocol === 'https:',
         });
-    } else if (ctx.cookies.get(SIGNED_IN_COOKIE)) {
-      ctx.cookies.delete(SIGNED_IN_COOKIE, { path: '/' });
+      // Hint for the header's Admin link. Only a hint: /admin is still checked on the server.
+      const isStaff = atLeast(role, 'editor');
+      if (isStaff && !ctx.cookies.get(STAFF_COOKIE)) {
+        ctx.cookies.set(STAFF_COOKIE, '1', {
+          path: '/',
+          maxAge: 60 * 60 * 24 * 30,
+          sameSite: 'lax',
+          httpOnly: false,
+          secure: ctx.url.protocol === 'https:',
+        });
+      } else if (!isStaff && ctx.cookies.get(STAFF_COOKIE)) {
+        ctx.cookies.delete(STAFF_COOKIE, { path: '/' });
+      }
+    } else {
+      if (ctx.cookies.get(SIGNED_IN_COOKIE)) ctx.cookies.delete(SIGNED_IN_COOKIE, { path: '/' });
+      if (ctx.cookies.get(STAFF_COOKIE)) ctx.cookies.delete(STAFF_COOKIE, { path: '/' });
     }
   }
 
