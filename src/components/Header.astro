@@ -73,6 +73,9 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
             {t(lang, l.key)}
           </a>
         ))}
+        <a href="/admin" data-staff-only hidden>
+          {t(lang, 'nav.admin')}
+        </a>
         <a
           class="btn btn--small"
           data-magnet
