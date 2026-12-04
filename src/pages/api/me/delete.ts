@@ -40,5 +40,6 @@ export const POST: APIRoute = handle(async (ctx) => {
   if (error) throw new ApiError(`Could not delete the account: ${error.message}`, 500);
   await sessionClient(ctx.request, ctx.cookies).auth.signOut();
   ctx.cookies.delete('cc_in', { path: '/' });
+  ctx.cookies.delete('cc_staff', { path: '/' });
   return ctx.redirect('/?deleted=1', 303);
 });

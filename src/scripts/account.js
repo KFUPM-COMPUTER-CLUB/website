@@ -8,6 +8,10 @@ onPage(() => {
   const signedIn = /(^|; )cc_in=1(;|$)/.test(document.cookie);
   document.querySelectorAll('[data-join]').forEach((a) => {
     if (!signedIn) return;
+  const staff = /(^|; )cc_staff=1(;|$)/.test(document.cookie);
+  document.querySelectorAll('[data-staff-only]').forEach((el) => {
+    el.hidden = !(signedIn && staff);
+  });
     a.setAttribute('href', '/me');
     a.removeAttribute('target');
     // The label comes from the page (data-account-label) so Arabic pages show Arabic; English is the fallback.

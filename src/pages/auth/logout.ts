@@ -8,5 +8,6 @@ export const prerender = false;
 export const POST: APIRoute = async ({ request, cookies, redirect }) => {
   if (dbReady()) await sessionClient(request, cookies).auth.signOut();
   cookies.delete('cc_in', { path: '/' });
+  cookies.delete('cc_staff', { path: '/' });
   return redirect('/');
 };
